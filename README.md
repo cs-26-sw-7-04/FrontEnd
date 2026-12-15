@@ -27,11 +27,13 @@ leave port 7778 free or running this dashboard. The local k3d cluster uses port 
    tracked changes or divergent history. It never resets a checkout.
 2. Runs `make cluster-create` in auction-house. This creates or reuses the
    local auction cluster and switches kubectl to k3d-auction.
-3. Runs `docker login harbor.mantarias.com`. If auction/harbor-pull is missing,
-   enter a pull-only Harbor username and token when prompted. Setup uses them
-   for Docker login and creates the Kubernetes image pull secret after the
-   namespace is deployed. Docker uses its configured credential storage.
-   Existing Kubernetes credentials are preserved.
+3. Runs `docker login harbor.mantarias.com` using Docker's saved credentials.
+   Docker prompts if it cannot authenticate. Use a pull-only Harbor account.
+   Setup preserves an existing `auction/harbor-pull` secret. When missing,
+   setup creates it from only the Harbor entry in Docker's config or credential
+   helper. If Docker cannot provide a reusable username and password, setup
+   asks for a separate pull account. Changing your Docker login does not
+   update an existing cluster secret.
 4. Runs `make deploy-up` for auction-house and `make build up` for
    Bidder-Simulation. Make builds the bidder image once. The bidder target
    restarts the bidder deployments. Sudoku needs no local build.

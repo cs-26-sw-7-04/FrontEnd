@@ -74,20 +74,47 @@ def sync(name, branch):
     run(*git, "pull", "--ff-only", "origin", branch)
 
 
+def saved_harbor_auth():
+    """Return only the Harbor entry usable by a Kubernetes image pull secret."""
+    directory = Path(os.environ.get("DOCKER_CONFIG") or Path.home() / ".docker")
+    try:
+        config = json.loads((directory / "config.json").read_text())
+        helper = config.get("credHelpers", {}).get(REGISTRY) or config.get("credsStore")
+        if helper:
+            result = run("docker-credential-" + helper, "get", input=REGISTRY,
+                         capture=True, stderr=subprocess.DEVNULL, timeout=15)
+            entry = json.loads(result)
+            user, password = entry.get("Username"), entry.get("Secret")
+            if user and user != "<token>" and password:
+                return base64.b64encode(f"{user}:{password}".encode()).decode()
+        else:
+            auth = config.get("auths", {}).get(REGISTRY, {}).get("auth")
+            if auth:
+                user, _, password = base64.b64decode(auth, validate=True).partition(b":")
+                if user and password:
+                    return auth
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def harbor_login():
     existing = run(*KUBE, "get", "secret", "harbor-pull", "--ignore-not-found", "-o", "name", capture=True)
+    if not existing:
+        print("Creating auction/harbor-pull from the Harbor login. Use a pull-only account.", flush=True)
+    run("docker", "login", REGISTRY)
     if existing:
         print("Keeping the existing auction/harbor-pull secret.", flush=True)
-        run("docker", "login", REGISTRY)
         return None
 
-    print("New cluster. Use a pull-only Harbor account for Docker and auction/harbor-pull.")
-    username = input("Harbor username: ").strip()
-    password = getpass.getpass("Harbor password or token: ")
-    if not username or not password:
-        sys.exit("Harbor credentials required.")
-    run("docker", "login", REGISTRY, "--username", username, "--password-stdin", input=password + "\n")
-    auth = base64.b64encode(f"{username}:{password}".encode()).decode()
+    auth = saved_harbor_auth()
+    if not auth:
+        print("Docker did not store reusable credentials. Enter a pull-only account for Kubernetes.")
+        user = input("Harbor username: ").strip()
+        password = getpass.getpass("Harbor password or token: ")
+        if not user or not password:
+            sys.exit("Harbor credentials required.")
+        auth = base64.b64encode(f"{user}:{password}".encode()).decode()
     return json.dumps({"auths": {REGISTRY: {"auth": auth}}})
 
 
