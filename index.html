@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auction House · Status</title>
+<script>
+const systemTheme=matchMedia('(prefers-color-scheme: dark)')
+let preference
+try { preference=localStorage.getItem('auction-theme') } catch {}
+const root=document.documentElement
+root.classList.toggle('dark',preference ? preference==='dark' : systemTheme.matches)
+</script>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f3f6fa;color:#172541;font:15px/1.5 "Segoe UI",sans-serif}
+header{background:#101f39;color:white}
+main,.bar{width:min(1160px,92%);margin:auto}
+.bar,.line,nav,.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar,.line{justify-content:space-between}
+.bar{min-height:74px;padding:12px 0}
+.brand{font-size:20px;letter-spacing:-.6px;font-weight:650;gap:10px}
+button,input,select{font:inherit;border:1px solid #d5deea;background:white;color:inherit;padding:10px 15px;border-radius:9px;min-width:0}
+button,select{cursor:pointer}button{font-weight:600}button:hover,select:hover{border-color:#008779}
+header button{background:#20324d;border-color:#41516a;font-size:14px}
+h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1.3px;line-height:1.2;margin:8px 0 12px}
+p,small,footer{color:#596b85;margin:0}small{display:block;font-size:13px}
+.eyebrow,th{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:700;color:#08776e}
+section{margin:42px auto}
+#login{display:grid;grid-template-columns:1fr 1fr;max-width:920px;margin:10vh auto;border-radius:24px;overflow:hidden;background:white;box-shadow:0 16px 70px #112c5015}
+aside{background:radial-gradient(ellipse at 50% 40%,#1d5067,#112440 75%);color:white;display:grid;place-items:center;padding:32px}
+aside svg{width:100%}aside p{color:#c7e9ed;text-align:center}
+form{padding:clamp(30px,5vw,62px);align-self:center}
+label{display:block;margin:30px 0 7px;font-weight:600}
+form input,form button{width:100%;padding:13px}
+form button{background:#00776b;color:white;border:0;margin:16px 0}
+form button:hover{background:#006358}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}
+article,.panel{background:white;border:1px solid #dfe6ef;border-radius:15px;box-shadow:0 3px 6px #18355304;overflow:hidden}
+article{padding:20px;color:#51637e;font-weight:500}
+article strong{display:block;font-size:32px;color:#132542}
+article:before,.badge:before{content:"";display:inline-block;width:9px;height:9px;background:var(--ink,#627491);border-radius:50%;margin-right:8px}
+nav{border-bottom:1px solid #e3eaf2;padding:0 22px}
+nav button{padding:18px 4px;border:none;border-radius:0;color:#586b83;border-bottom:3px solid transparent}
+[aria-pressed=true]{color:#00786b;border-color:currentColor}
+.tools{padding:18px 22px}.tools input{width:min(100%,360px)}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
+th,td{padding:15px 22px;border-block:1px solid #e7edf4}
+th{background:#f7f9fc;color:#52637d;letter-spacing:.8px}
+td:first-child{max-width:290px;white-space:normal;overflow-wrap:anywhere}
+td button{font:600 14px monospace;padding:0;border:none;color:#116a82;background:none;text-align:left}
+td button:hover{text-decoration:underline}tr:hover{background:#f9fbfd}
+.badge{color:var(--ink,#455878);background:var(--bg,#eef2f8);border-radius:20px;padding:5px 11px;font-size:13px;font-weight:600}
+.completed,.cleared{--ink:#087760;--bg:#dcf7ed}
+.executing,.open{--ink:#2059ad;--bg:#e6efff}
+.failed,.expired,.unallocated,.late,[role=alert]{--ink:#ad3345;--bg:#ffe9ed;color:#ad3345}
+.pending,.clearing{--ink:#945200;--bg:#fff1d2}
+.in_auction{--ink:#7246b7;--bg:#f1eaff}
+footer{padding:16px 22px;font-size:13px}
+dialog{width:min(500px,92%);border:none;border-radius:18px;color:inherit;padding:26px;overflow-wrap:anywhere}
+dialog::backdrop{background:#08173277}
+dt{color:#61728b;font-size:13px;margin-top:14px}dd{margin:2px 0}
+@media(max-width:740px){#login{display:block;margin:6vh auto}aside{display:none}#stats{grid-template-columns:1fr 1fr;gap:9px}article{padding:13px}section{margin:24px auto}th,td{padding:12px}.tools{padding:14px}.tools input{flex:1 1 155px}}
+.puzzle{display:grid;width:min(100%,360px);margin:14px auto;border:2px solid #142b48;background:white}
+.puzzle span{display:grid;place-items:center;aspect-ratio:1;border:solid #d2dbe5;border-width:0 1px 1px 0;color:#00766a;font-weight:600}
+.puzzle .clue{background:#edf1f7;color:#152842}
+td:first-child{min-width:170px}
+nav{column-gap:12px;row-gap:0;padding:0 12px}
+summary{cursor:pointer;color:#00776b;margin:14px 0}pre{overflow:auto;max-height:300px}
+#theme{margin-left:auto;display:flex;align-items:center;gap:8px}
+#theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dark{color-scheme:dark;--edge:#30425a;--surface:#152339;--muted:#aec0d6;--accent:#65e4cf}
+.dark body{background:#0b1423;color:#edf4ff}
+.dark header{background:#101d31;border-bottom:1px solid var(--edge)}
+.dark :is(#login,article,.panel,dialog){background:var(--surface);border-color:var(--edge)}
+.dark :is(p,small,footer,dt,article,nav button){color:var(--muted)}
+.dark :is(input,select,#refresh,#close,header button){background:#1d3049;border-color:#435771;color:#edf4ff}
+.dark input::placeholder{color:#a7b9cd}
+.dark article strong{color:#f5f8ff}
+.dark nav,.dark :is(th,td){border-color:var(--edge)}
+.dark nav button{background:transparent}
+.dark nav [aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+.dark :is(.eyebrow,summary),.dark td button:not(.view){color:var(--accent)}
+.dark :is(th,tr:hover){background:#1c2e46}
+.dark th{color:#c4d2e6}
+.dark :is(.completed,.cleared){--ink:#70e8cb;--bg:#10443e}
+.dark :is(.executing,.open){--ink:#93c6ff;--bg:#193a63}
+.dark :is(.failed,.expired,.unallocated,.late,[role=alert]){--ink:#ffa8b3;--bg:#512736;color:var(--ink)}
+.dark .pending,.dark .clearing{--ink:#ffcf80;--bg:#503718}
+.dark .in_auction{--ink:#d1b4ff;--bg:#3a2a57}
+.dark .puzzle{--grid-line:#8ba3c1;background:#0e1a2c;border-color:#8ba3c1}
+.dark .puzzle span{color:var(--accent);border-color:#405774}
+.dark .puzzle .clue{background:#263b57;color:#fff}
+.dark dialog::backdrop{background:#030912b8}
+.dark :is(input,select,button):hover{border-color:var(--accent)}
+@media(max-width:580px){.bar{gap:8px}.brand{font-size:17px}#theme{padding:8px}#account{width:100%}}
+dialog.outcomes{width:min(830px,96%);padding:clamp(14px,3vw,26px)}
+.round{border:1px solid var(--edge,#d5deea);border-radius:14px;padding:18px;margin:16px 0}
+.round h3{margin:0;font-size:17px}
+.round p{margin:7px 0;font-size:14px}
+.round .decision{padding:12px 0 4px;border-top:1px solid var(--edge,#d5deea);margin-top:12px}
+.decision b{font:600 14px monospace}
+.round summary{margin-bottom:4px}
+.round th,.round td{padding:8px;font-size:13px}
+.round td:first-child{min-width:80px}
+.round .score{font-weight:600;color:var(--accent,#08776e)}
+td .explain{display:block;color:var(--accent,#08776e);font:600 14px "Segoe UI",sans-serif;margin:6px 0}
+#newPuzzle,#sendPuzzle{background:#00776b;color:white;border:0}
+#newPuzzle:hover,#sendPuzzle:hover{background:#006358}
+#composer{padding:20px;width:min(510px,96%)}
+#composer form{padding:0}
+#composer button{margin:0;width:auto;padding:8px 13px}
+#composer label{margin:0;font-size:13px}
+#composer select{padding:7px 10px}
+#composer .line{gap:8px;margin-bottom:12px}
+#composer .minor{background:transparent;color:var(--accent,#08776e);border:1px solid var(--edge,#d5deea)}
+#editor{width:min(100%,360px,44vh);min-width:min(100%,255px);border-color:var(--edge,#354963)}
+#editor input{border-radius:0;border:0;border-right:1px solid var(--edge,#d5deea);border-bottom:1px solid var(--edge,#d5deea);padding:0;text-align:center;aspect-ratio:1;font-size:clamp(16px,2.4vh,24px);font-weight:600;background:transparent}
+#editor input:focus{outline:2px solid var(--accent,#08776e);outline-offset:-2px;background:#129c991c}
+#editor input.conflict{background:#ed536638;color:var(--ink,#db4055)}
+#editor .right{border-right:2px solid var(--grid-line,#354963)}
+#editor .bottom{border-bottom:2px solid var(--grid-line,#354963)}
+#composer .settings{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#composer .settings label{flex:1 1 105px;min-width:0}
+#composer .settings label:last-child{flex-basis:235px}
+#composer .settings input{display:block;margin-top:4px;padding:8px;font-size:15px}
+#composer #sendPuzzle{width:100%;margin-top:12px;padding:12px}
+#composer button:disabled{opacity:.55}
+#submitError{font-size:14px}
+#notice:not(:empty){margin:12px 0;color:var(--accent,#08776e);font-weight:600}
+#startAuction,#confirmAction{background:#00776b;color:white;border:1px solid transparent}
+#startAuction:hover,#confirmAction:hover{background:#006358}
+.dark #auctionAction #cancelAction,.dark #composer #cancelPuzzle{background:#1d3049;color:#c5d3e6;border:1px solid #435771}
+.dark #auctionAction #cancelAction:hover,.dark #composer #cancelPuzzle:hover{background:#293e59;color:#edf4ff;border-color:#65e4cf}
+#auctionAction h2{margin:0 0 12px;font-size:23px}
+#auctionAction p{margin:10px 0}
+#auctionAction .line{justify-content:flex-end;margin-top:22px}
+#auctionAction button:disabled{opacity:.55;cursor:wait}
+#auctionAction .caution{color:#ab4a0c;font-weight:600}
+.dark #auctionAction .caution{color:#ffcb86}
+td .closeAuction{display:block;font:600 14px "Segoe UI",sans-serif;background:#ffe8de;color:#913511;padding:8px 12px;border-radius:8px;margin-top:8px}
+.dark td .closeAuction:not(.view){background:#512e23;color:#ffc9a7}
+#composer .workload{margin-bottom:12px}
+#composer .workload .line{margin:4px 0;flex-wrap:nowrap}
+#composer #flops{padding:8px;flex:1}
+#resetFlops{font-size:13px;white-space:nowrap}
+.gridViewport{max-width:100%;max-height:46vh;overflow:auto;overscroll-behavior:contain;margin:10px auto}
+#composer.large,dialog.large{width:min(860px,96%)}
+.gridViewport .puzzle{margin:0 auto;aspect-ratio:1;grid-auto-rows:minmax(0,1fr)}
+.gridViewport .puzzle>*{min-width:0;min-height:0;width:100%;height:100%;line-height:1}
+.large .gridViewport{border:1px solid var(--edge,#d5deea);border-radius:6px}
+.large .gridViewport .puzzle{width:var(--width);max-width:none}
+#composer.large #editor{width:var(--width)}
+#composer.large #editor input{font-size:15px}
+#composer.large #editor input:focus{outline-offset:-3px}
+</style>
+<header><div class="bar"><div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" fill="#61e2cf"><path d="M18 1 35 10 18 19 1 10Z M1 15 18 24 35 15V20L18 29 1 20Z M1 24 18 33 35 24V28L18 37 1 28Z"/></svg>Auction House</div>
+<button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol"/></svg><span id="mode"></span></button>
+<div class="line" id="account" hidden><span id="who"></span><button id="out">Sign out</button></div></div></header>
+<main>
+<section id="login">
+<aside><svg viewBox="0 0 360 310" aria-hidden="true">
+<defs>
+<pattern id="grid" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 14 28 0 56 14 28 28Z" fill="none" stroke="#88eeef" opacity=".14"/></pattern>
+<g id="block"><path fill="#8bf3de" d="M0 0 64-32 128 0 64 32Z"/><path fill="#26b9ad" d="M0 0 64 32V50L0 18Z"/><path fill="#138693" d="M64 32 128 0V18L64 50Z"/><circle cx="13" cy="15" r="3" fill="white"/></g>
+</defs>
+<rect width="360" height="310" fill="url(#grid)"/>
+<path stroke="#63e8d5" stroke-dasharray="5 5" fill="none" d="M46 76 314 210M46 210 314 76M180 144V268"/>
+<use href="#block" transform="translate(22 74) scale(.38)"/><use href="#block" transform="translate(290 74) scale(.38)"/>
+<use href="#block" transform="translate(22 210) scale(.38)"/><use href="#block" transform="translate(290 210) scale(.38)"/>
+<use href="#block" x="116" y="176"/><use href="#block" x="116" y="144"/><use href="#block" x="116" y="112"/>
+<path d="m161 111 16 8 24-16" fill="none" stroke="#08636c" stroke-width="6" stroke-linecap="round"/>
+<circle cx="180" cy="268" r="5" fill="#8bf3de"/></svg>
+<p>Compute auctions · Task tracking</p></aside>
+<form id="signin"><div class="eyebrow">Status dashboard</div><h1>Sign in</h1>
+<p>Use your API key to open your submitter, operator or bidder view.</p>
+<label for="key">API key</label><input id="key" type="password" autocomplete="off" placeholder="Enter your API key" required>
+<button>Open dashboard →</button><small>Your key stays in memory until you sign out or reload.</small><p role="alert" id="error"></p></form></section>
+<section hidden id="board">
+<div class="line"><div><div class="eyebrow" id="role"></div><h1 id="heading"></h1><p id="sync"></p></div>
+<div class="line"><button hidden id="startAuction">Start auction</button><button hidden id="newPuzzle">+ Submit Sudoku</button><button id="refresh">↻ &nbsp; Refresh</button></div></div><div role="status" id="notice"></div>
+<p role="alert" id="warning"></p>
+<div id="stats"></div>
+<div class="panel"><nav><button id="tasks">Tasks</button><button id="auctions">Auctions</button></nav>
+<div class="line tools"><input type="search" id="query" aria-label="Search records" placeholder="Search by ID or name"><select id="filter" aria-label="Filter by status"></select></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<footer class="line"><span id="count"></span><span id="zone"></span></footer></div></section>
+<dialog id="detail"><div class="line"><b id="title"></b><button id="close">Close</button></div><dl id="fields"></dl></dialog>
+<dialog id="auctionAction" aria-labelledby="actionTitle">
+<h2 id="actionTitle"></h2>
+<p id="actionInfo"></p><p id="bidCount" aria-live="polite"></p>
+<p class="caution" id="actionWarning"></p>
+<div class="line"><button id="cancelAction">Cancel</button><button id="confirmAction">Confirm</button></div>
+</dialog>
+<dialog id="composer" aria-labelledby="createTitle"><form id="puzzleForm">
+<div class="line"><strong id="createTitle">Submit Sudoku</strong><button type="button" class="minor" id="cancelPuzzle">Cancel</button></div>
+<div class="line"><select id="size" aria-label="Grid size"><option value="4">4 × 4</option><option value="9" selected>9 × 9</option><option value="16">16 × 16</option><option value="25">25 × 25</option><option value="36">36 × 36</option><option value="49">49 × 49</option><option value="64">64 × 64</option><option value="81">81 × 81</option><option value="100">100 × 100</option></select>
+<button type="button" class="minor" id="example">Load example</button><button type="button" class="minor" id="clearGrid">Clear</button></div>
+<small id="gridHint"></small>
+<small id="solverWarning" role="status" hidden>Submission is available, but this grid exceeds the current solver’s default recursion limit. The worker may fail before returning a solution.</small>
+<div class="gridViewport"><div id="editor" class="puzzle"></div></div>
+<div class="settings"><label>Max budget<input id="budget" type="number" min="1" max="2147483647" value="100" required></label>
+<label>Local deadline<input id="due" type="datetime-local" required></label></div>
+<div class="workload">
+<label for="flops">Floating-point operations (FLOPs)</label>
+<div class="line"><input id="flops" type="number" min="1" max="9007199254740991" step="1" required aria-describedby="estimate">
+<button type="button" class="minor" id="resetFlops">Use default</button></div>
+<small id="estimate"></small>
+</div>
+<small id="submitAs"></small><p role="alert" id="submitError"></p>
+<button id="sendPuzzle">Submit Sudoku</button></form></dialog>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+function updateTheme(){
+  const dark=root.classList.contains('dark')
+  $('mode').textContent=dark?'Light mode':'Dark mode'
+  $('symbol').setAttribute('d',dark
+    ? 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'
+    : 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z')
+}
+$('theme').onclick=()=>{
+  preference=root.classList.toggle('dark')?'dark':'light'
+  try { localStorage.setItem('auction-theme',preference) } catch {}
+  updateTheme()
+}
+systemTheme.addEventListener('change',()=>{
+  if(!preference){root.classList.toggle('dark',systemTheme.matches);updateTheme()}
+})
+updateTheme()
+const label = s => s[0].toUpperCase()+s.slice(1).replaceAll('_',' ')
+const date = s => new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})
+const short = s => s ? s.slice(0,8) : '—'
+const active = t => ['executing','in_auction','pending'].includes(t.status)
+const states = {
+  tasks:['pending','in_auction','executing','completed','failed','expired','unallocated'],
+  auctions:['open','clearing','cleared','failed']
+}
+let data, token='', tab='tasks', request
+function add(parent,tag,value,cls=''){
+  const node=document.createElement(tag)
+  node.className=cls
+  if(value!=null) node.textContent=value
+  parent.append(node)
+  return node
+}
+function allocationScores(ids,bids){
+  if(ids.length>11||bids.length>12||bids.reduce((n,b)=>n+b.length,0)>600) return null
+  let scores=new Map([[0,0]])
+  for(const offers of bids){
+    const next=new Map(scores)
+    for(const {mask,gain} of offers){
+      for(const [used,value] of scores){
+        if(used&mask) continue
+        const combined=used|mask
+        next.set(combined,Math.max(next.get(combined)??-Infinity,value+gain))
+      }
+    }
+    scores=next
+  }
+  return scores
+}
+function explainRound(box,a,bids,tasks){
+  const ids=a.task_ids
+  const offers=bids.map(b=>b.bundles.map(o=>{
+    const budget=o.tasks.reduce((n,id)=>n+tasks.get(id).budget,0)
+    return {...o,bidder:b.bidder_id,budget,gain:budget-o.price,
+      mask:o.tasks.reduce((m,id)=>m|(1<<ids.indexOf(id)),0)}
+  }))
+  const all=offers.flat().sort((x,y)=>y.gain-x.gain)
+  const winners=a.awards.map(w=>all.find(b=>b.bidder===w.bidder_id&&b.tasks.length===w.task_ids.length&&b.tasks.every(id=>w.task_ids.includes(id))))
+  if(winners.some(w=>!w)) throw Error('Winning bundle missing')
+  const score=winners.reduce((n,b)=>n+b.gain,0)
+  const scores=allocationScores(ids,offers)
+  const optimum=scores?Math.max(...scores.values()):null
+  box.replaceChildren()
+  add(box,'p',bids.length+' bidders · '+all.length+' offers · Winning score '+score,'score')
+  for(const [i,w] of a.awards.entries()){
+    const b=winners[i]
+    add(box,'p',w.bidder_id+' won '+w.task_ids.map(short).join(' + ')+'. Budget '+b.budget+' − ask '+b.price+' = '+b.gain+'. Payment '+w.payment+'.')
+  }
+  if(!winners.length) add(box,'p','No tasks awarded. Leaving all tasks unassigned scores 0.')
+  for(const [index,id] of ids.entries()){
+    if(a.awards.some(w=>w.task_ids.includes(id))) continue
+    const relevant=all.filter(b=>b.tasks.includes(id))
+    const best=relevant[0],single=relevant.find(b=>b.tasks.length===1)
+    const card=add(box,'div',null,'decision')
+    add(card,'b',short(id)+' · Unallocated')
+    if(!best){add(card,'p','No bidder included this task in an offer.');continue}
+    const budget=tasks.get(id).budget
+    add(card,'p','Task budget '+budget+' · '+(single?'Lowest individual ask '+single.price:'No individual ask'))
+    const bestSet=best.tasks.map(short).join(' + ')
+    if(best.gain<0){
+      add(card,'p','Every offer containing this task exceeded its combined budget. The closest was '+bestSet+' at '+best.price+' against '+best.budget+' ('+(-best.gain)+' over).')
+    }else if(scores&&optimum===score){
+      let forced=-Infinity
+      for(const [mask,value] of scores) if(mask&(1<<index)) forced=Math.max(forced,value)
+      add(card,'p',forced===score?'An equally scoring allocation included this task. The recorded winner won the tie.':
+        'The best allocation including this task scored '+forced+'. The winning allocation scored '+score+'.')
+      add(card,'p','Best individual bundle containing it: '+bestSet+' · '+best.budget+' − '+best.price+' = '+best.gain+'.')
+    }else{
+      add(card,'p','The selected allocation excluded this task. Its best bundle was '+bestSet+' with a score of '+best.gain+'.')
+    }
+  }
+  const details=add(box,'details')
+  add(details,'summary','Compare all '+all.length+' offers')
+  const table=add(add(details,'div',null,'scroll'),'table')
+  const head=add(table,'tr')
+  for(const name of ['Bidder','Tasks','Budget','Ask','Score']) add(head,'th',name)
+  for(const b of all){
+    const row=add(table,'tr')
+    for(const value of [b.bidder+(winners.includes(b)?' ✓':''),b.tasks.map(short).join(' + '),b.budget,b.price,b.gain]) add(row,'td',value)
+  }
+}
+function showOutcomes(t){
+  if(data.user.role!=='operator') return
+  const tasks=new Map(data.tasks.map(x=>[x.task_id,x]))
+  const ids=new Set(t.task_id?[t.task_id]:t.task_ids)
+  const rounds=data.auctions.filter(a=>a.task_ids.some(id=>ids.has(id)))
+  const list=$('fields')
+  list.replaceChildren()
+  $('detail').classList.add('outcomes')
+  $('title').textContent=t.task_id?'Attempts for '+short(t.task_id):'Auction outcomes · '+short(t.auction_id)
+  add(list,'p','Score = awarded task budgets − winning asks. Each bidder can win one bundle and each task can be awarded once. Payments are calculated separately.')
+  rounds.forEach((a,i)=>{
+    const card=add(list,'div',null,'round')
+    const top=add(card,'div',null,'line')
+    const matching=a.task_ids.filter(id=>ids.has(id))
+    const attempts=new Set(matching.map(id=>rounds.slice(0,i+1).filter(r=>r.task_ids.includes(id)).length))
+    add(top,'h3',(attempts.size===1?'Attempt '+[...attempts][0]:'Mixed attempts')+' · '+short(a.auction_id)+(a.auction_id===t.auction_id&&!t.task_id?' · Selected':''))
+    const count=a.awards?.reduce((n,w)=>n+w.task_ids.length,0)
+    add(top,'span',a.awards?count+' of '+a.task_ids.length+' awarded':label(a.status),'badge '+(a.awards?(count?'completed':'unallocated'):a.status))
+    add(card,'small','Scheduled close · '+date(a.closes_at))
+    if(!a.awards){
+      add(card,'p',a.status==='failed'?'Clearing failed. No outcome was recorded.':'No final outcome yet.')
+      return
+    }
+    const box=add(card,'div','Loading bids…')
+    fetch('./operator/auctions/'+a.auction_id+'/bids',{headers:{'X-API-Key':token},cache:'no-store',redirect:'error'})
+      .then(r=>{if(!r.ok) throw Error();return r.json()})
+      .then(bids=>{if(box.isConnected) explainRound(box,a,bids,tasks)})
+      .catch(()=>{box.textContent='Bid comparison unavailable. Refresh and reopen this view.'})
+  })
+  $('detail').showModal()
+  $('detail').scrollTop=0
+}
+function showDetails(t){
+  $('detail').classList.remove('outcomes','large')
+  const list=$('fields')
+  list.replaceChildren()
+  function field(name,value){
+    if(value==null) return
+    add(list,'dt',name)
+    add(list,'dd',value)
+  }
+  $('title').textContent=t.task_id?'Task details':'Auction details'
+  field('Status',label(t.status))
+  field('Budget',t.budget)
+  if(t.status==='unallocated') field('Outcome','No winning bid after '+t.rounds+' rounds. No solution was submitted.')
+  field('Task ID',t.task_id)
+  field('Auction ID',t.auction_id)
+  if(t.task_id){
+    field('Deadline',date(t.deadline))
+    field('Container image',t.image)
+    field('Submitter',t.owner)
+    field('Bidder',t.bidder)
+    if(t.submitted) field('Submitted',date(t.submitted))
+    const r=t.resources
+    field('Floating-point operations (FLOPs)',r.flops.toLocaleString())
+    field('Resources',r.cpu_millis+' mCPU · '+r.memory_mb+' MB · '+(r.gpu?'GPU required':'CPU only'))
+  }else{
+    field('Closing time',date(t.closes_at))
+    for(const id of t.task_ids){
+      const winner=t.awards?.find(a=>a.task_ids.includes(id))
+      field(winner?'Awarded to '+winner.bidder_id:t.awards?'Unallocated':'Task ID',id)
+    }
+  }
+  $('detail').showModal()
+  $('detail').scrollTop=0
+}
+function render(){
+  const op=data.user.role==='operator', bidder=data.user.role==='bidder', auction=tab==='auctions'
+  $('startAuction').hidden=!op
+  if(op){
+    const count=data.tasks.filter(t=>t.status==='pending').length
+    $('startAuction').textContent='Start auction ('+count+' pending)'
+  }
+  const all=data[tab]
+  $('filter').hidden=bidder
+  const stats=$('stats')
+  stats.replaceChildren()
+  const metrics=bidder?[]:auction?['open','clearing','cleared']:['in_auction','executing','completed']
+  for(const key of ['',...metrics]){
+    const card=add(stats,'article',key?label(key):'Total '+tab,key)
+    add(card,'strong',key?all.filter(t=>t.status===key).length:all.length)
+  }
+  const q=$('query').value.trim().toLowerCase(), status=$('filter').value
+  const records=all.filter(t=>(!status||t.status===status)&&
+    [t.task_id,t.auction_id,t.image,t.owner,t.bidder,...(t.task_ids||[]),...(t.awards||[]).map(a=>a.bidder_id)]
+      .some(v=>String(v??'').toLowerCase().includes(q)))
+  records.sort((a,b)=>auction?Date.parse(b.closes_at)-Date.parse(a.closes_at):
+    Number(active(b))-Number(active(a))||Date.parse(a.deadline)-Date.parse(b.deadline))
+  const columns=auction?['Auction','Status','Tasks','Awarded tasks','Closing time']:
+    ['Task','Status','Deadline',...(op?['Submitter']:[]),bidder?'Auction':'Bidder']
+  $('head').replaceChildren()
+  const header=add($('head'),'tr')
+  columns.forEach(c=>add(header,'th',c))
+  const rows=$('rows')
+  rows.replaceChildren()
+  if(!records.length){
+    add(add(rows,'tr'),'td',all.length?'No matches. Try another search or status.':
+      bidder?'No tasks assigned yet.':'No '+tab+' yet.').colSpan=columns.length
+  }
+  for(const t of records){
+    const row=add(rows,'tr'), cell=v=>add(row,'td',v)
+    const first=cell()
+    const btn=add(first,'button',short(t.task_id||t.auction_id)+' ↗')
+    btn.onclick=()=>showDetails(t)
+    if(op&&auction&&t.status==='open'){
+      add(first,'button','Close auction','closeAuction').onclick=()=>auctionAction(t)
+    }
+    if(op&&auction&&t.status==='cleared') add(first,'button','View outcomes','explain').onclick=()=>showOutcomes(t)
+    if(op&&!auction&&t.rounds&&tab==='tasks'){
+      add(first,'button',t.status==='unallocated'?'Why unallocated?':'Auction outcomes','explain').onclick=()=>showOutcomes(t)
+    }
+    if(t.image) add(first,'small',t.image.split('@')[0].split('/').pop())
+    add(cell(),'span',label(t.status),'badge '+t.status)
+    if(auction){
+      cell(t.task_ids.length)
+      const won=t.awards?.reduce((n,a)=>n+a.task_ids.length,0)
+      cell(t.awards?won+' of '+t.task_ids.length:'—')
+      const closing=cell(date(t.closes_at))
+      if(t.status==='open') add(closing,'small',Date.parse(t.closes_at)>Date.now()?'Accepting bids':'Bidding ended · Ready to close')
+    }else{
+      const due=cell(date(t.deadline))
+      if(active(t)){
+        const mins=Math.ceil((Date.parse(t.deadline)-Date.now())/60000)
+        add(due,'small',mins<=0?'Overdue':mins<60?mins+' min left':Math.floor(mins/60)+'h '+mins%60+'m left',mins<=0?'late':'')
+      }
+      if(op) cell(t.owner)
+      cell(bidder?short(t.auction_id):t.bidder||'—')
+    }
+  }
+  $('count').textContent=records.length+' of '+all.length+' '+tab
+}
+function switchTab(name){
+  tab=name
+  for(const k in states) $(k).setAttribute('aria-pressed',String(k===tab))
+  $('filter').replaceChildren(new Option('All statuses',''),...states[tab].map(s=>new Option(label(s),s)))
+  $('query').value=''
+  render()
+}
+function logout(){
+  $('auctionAction').close()
+  action=null
+  $('composer').close()
+  $('notice').textContent=''
+  $('editor').replaceChildren()
+  request?.abort()
+  request=null
+  token=''
+  data=null
+  $('detail').close()
+  for(const id of ['fields','rows','stats','who','error','warning','sync']) $(id).replaceChildren()
+  $('query').value=$('key').value=''
+  $('board').hidden=$('account').hidden=true
+  $('login').hidden=false
+  $('key').focus()
+}
+async function snapshot(signal){
+  const key=token
+  async function get(path,probe=false){
+    const res=await fetch(path,{headers:{'X-API-Key':key},signal,cache:'no-store',redirect:'error'})
+    if(probe&&res.status===403)return null
+    if(!res.ok)throw Object.assign(Error('API request failed'),{status:res.status})
+    return res.json()
+  }
+  let role=data?.user.role
+  let tasks,auctions=[]
+  if(!role||role==='operator'){
+    tasks=await get('/operator/tasks',true)
+    if(tasks){
+      role='operator'
+      auctions=(await get('/operator/auctions')).map(a=>({...a,awards:a.outcome?.awards??null}))
+    }
+  }
+  if(!tasks&&role!=='bidder'){
+    tasks=await get('/tasks',true)
+    if(tasks)role='submitter'
+  }
+  if(!tasks){
+    const assignments=await get('/assignments')
+    const rows=[]
+    for(const a of assignments){
+      const auction=await get('/auctions/'+a.auction_id)
+      for(const offer of auction.tasks){
+        if(a.task_ids.includes(offer.task_id))rows.push({...offer,auction_id:a.auction_id,status:'assigned'})
+      }
+    }
+    return {user:{role:'bidder',id:assignments[0]?.award.bidder_id||'Bidder'},tasks:rows,auctions}
+  }
+  const id=role==='operator'?'Operator':tasks[0]?.owner||'Submitter'
+  const rows=tasks.map(t=>({task_id:t.task_id,auction_id:t.auction_id,status:t.status,owner:t.owner,
+    deadline:t.spec.deadline,resources:t.spec.resources,budget:t.spec.max_budget,image:t.spec.image,
+    bidder:t.bidder_id,submitted:t.submitted_at,rounds:t.rounds}))
+  return {user:{role,id},tasks:rows,auctions}
+}
+async function refresh(){
+  if(request||!token) return
+  const current=request=new AbortController()
+  const timer=setTimeout(()=>current.abort(),15000)
+  $('refresh').disabled=true
+  try{
+    const next=await snapshot(current.signal)
+    if(request!==current)return
+    const {role,id}=next.user
+    const changed=!data||data.user.role!==role||data.user.id!==id
+    data=next
+    if(changed){
+      $('detail').close()
+      $('fields').replaceChildren()
+      $('key').value=''
+      $('login').hidden=true
+      $('board').hidden=$('account').hidden=false
+      $('who').textContent=id
+      $('role').textContent=role
+      $('heading').textContent={operator:'Operations overview',submitter:'My submissions',bidder:'My assignments'}[role]
+      $('newPuzzle').hidden=role!=='submitter'
+      $('auctions').hidden=role!=='operator'
+      switchTab('tasks')
+    }else render()
+    $('sync').textContent='Updated '+new Date().toLocaleTimeString()+' · Refreshes every 15 seconds · Auction house · 7777'
+    $('warning').textContent=''
+  }catch(error){
+    if(current!==request) return
+    if([401,403].includes(error.status)){
+      logout()
+      $('error').textContent='Access denied. Check your API key.'
+      return
+    }
+    if(data) $('warning').textContent='Refresh failed. Showing the last available data.'
+    else {token='';$('error').textContent='Could not connect. Check the server and try again.'}
+  }finally{
+    clearTimeout(timer)
+    if(request===current) request=null
+    $('refresh').disabled=!!request
+  }
+}
+let action=null
+const dialog=$('auctionAction')
+const confirmAction=$('confirmAction')
+$('startAuction').onclick=()=>auctionAction(null)
+$('cancelAction').onclick=()=>dialog.close()
+dialog.oncancel=e=>{if(action?.busy)e.preventDefault()}
+dialog.onclose=()=>{action=null}
+async function auctionAction(auction){
+  if(data?.user.role!=='operator'||dialog.open)return
+  const current=action={auction,busy:false,early:auction&&Date.now()<Date.parse(auction.closes_at)}
+  const pending=data.tasks.filter(t=>t.status==='pending').length
+  $('actionTitle').textContent=auction?'Close auction '+short(auction.auction_id)+'?':'Start auction?'
+  $('actionInfo').textContent=auction
+    ? auction.task_ids.length+' tasks · Scheduled close '+date(auction.closes_at)+'. Closing calculates the winners and payments immediately.'
+    : pending+' pending. The server groups all eligible pending tasks into one or more auctions. Tasks past their deadlines expire.'
+  $('actionWarning').textContent=current.early?'Closing early stops further bids.':''
+  $('bidCount').textContent=auction?'Checking bids…':pending?'Bidders must be running to place bids.':'Submit a task or refresh to check for new submissions.'
+  confirmAction.textContent=auction?(current.early?'Close early':'Close auction'):'Start auction'
+  confirmAction.disabled=!!auction||!pending
+  $('cancelAction').disabled=false
+  dialog.showModal()
+  if(!auction)return
+  try{
+    const res=await fetch('./operator/auctions/'+auction.auction_id+'/bids',{
+      headers:{'X-API-Key':token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)})
+    if(!res.ok)throw Error()
+    const bids=await res.json()
+    if(action!==current)return
+    $('bidCount').textContent=bids.length+' bidders · '+bids.reduce((n,b)=>n+b.bundles.length,0)+' offers received.'
+    if(!bids.length)$('actionWarning').textContent+=' With no bids, no tasks will be awarded. This attempt still counts.'
+    confirmAction.disabled=false
+  }catch{
+    if(action===current)$('bidCount').textContent='Could not check bids. Cancel and refresh before closing.'
+  }
+}
+confirmAction.onclick=async()=>{
+  if(!action||action.busy||confirmAction.disabled||data?.user.role!=='operator')return
+  const current=action
+  const {auction,early}=current
+  current.busy=true
+  confirmAction.disabled=$('cancelAction').disabled=true
+  confirmAction.textContent=auction?'Closing…':'Starting…'
+  const path=auction?'/'+auction.auction_id+'/clear'+(early?'?force=true':''):''
+  try{
+    const res=await fetch('./operator/auctions'+path,{method:'POST',headers:{'X-API-Key':token},
+      redirect:'error',signal:AbortSignal.timeout(60000)})
+    const result=await res.json()
+    if(current!==action)return
+    if(!res.ok){
+      $('notice').textContent=typeof result.detail==='string'?result.detail:'Auction action failed. Check the latest status.'
+    }else if(auction){
+      const won=result.outcome.awards.reduce((n,a)=>n+a.task_ids.length,0)
+      $('notice').textContent='Closed '+short(auction.auction_id)+'. '+won+' awarded, '+result.outcome.unallocated.length+' unallocated this round. See View outcomes for details.'
+    }else{
+      $('notice').textContent=result.length?'Opened '+result.length+' auction(s) for '+result.reduce((n,a)=>n+a.task_ids.length,0)+' task(s).':'No eligible pending tasks. No auction was opened.'
+    }
+  }catch{
+    if(action===current)$('notice').textContent='Could not confirm the action. Check the latest status before retrying.'
+  }finally{
+    if(current===action){
+      dialog.close()
+      switchTab('auctions')
+      request?.abort()
+      request=null
+      await refresh()
+    }
+  }
+}
+const sizes=Array.from($('size').options,o=>Number(o.value))
+function loadExample(){
+  const n=+$('size').value, side=Math.sqrt(n)
+  function shuffle(count){
+    const values=Array.from({length:count},(_,i)=>i)
+    for(let i=count-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1))
+      ;[values[i],values[j]]=[values[j],values[i]]
+    }
+    return values
+  }
+  const axis=()=>shuffle(side).flatMap(b=>shuffle(side).map(i=>b*side+i))
+  const rows=axis(),cols=axis(),symbols=shuffle(n)
+  const values=rows.flatMap(r=>cols.map(c=>symbols[(r*side+Math.floor(r/side)+c)%n]+1))
+  const missing=Array.from({length:3},()=>Array(n).fill(0n))
+  for(let i=values.length-1;i>=0;i--){
+    const r=Math.floor(i/n),c=i%n,b=Math.floor(r/side)*side+Math.floor(c/side)
+    if(Math.random()>.62||(missing[0][r]&missing[1][c]&missing[2][b]))continue
+    const bit=1n<<BigInt(values[i]-1)
+    missing[0][r]|=bit
+    missing[1][c]|=bit
+    missing[2][b]|=bit
+    values[i]=0
+  }
+  if(!values.includes(0))values[0]=0
+  editGrid(values)
+}
+function conflicts(){
+  const cells=Array.from($('editor').children)
+  const n=+$('size').value, side=Math.sqrt(n)
+  const seen=new Map()
+  let bad=false
+  cells.forEach(c=>c.classList.remove('conflict'))
+  cells.forEach((c,i)=>{
+    if(!c.value)return
+    const row=Math.floor(i/n),col=i%n
+    for(const group of ['r'+row,'c'+col,'b'+Math.floor(row/side)+'-'+Math.floor(col/side)]){
+      const k=group+'='+c.value
+      if(seen.has(k)){
+        bad=true
+        seen.get(k).classList.add('conflict')
+        c.classList.add('conflict')
+      }
+      seen.set(k,c)
+    }
+  })
+  $('submitError').textContent=bad?'Fix repeated clues in the highlighted cells.':''
+  return bad
+}
+let customFlops=false
+function workload(){
+  const input=$('flops')
+  if(!customFlops) input.value=$('size').value==='4'?2360000000000:7080000000000
+  $('estimate').textContent=input.validity.valid?
+    input.valueAsNumber.toLocaleString()+' operations · Used by bidders to estimate runtime.':
+    'Enter a positive whole number of operations.'
+}
+$('flops').oninput=()=>{customFlops=true;workload()}
+$('resetFlops').onclick=()=>{customFlops=false;workload()}
+function editGrid(values=[]){
+  workload()
+  const n=+$('size').value, side=Math.sqrt(n), board=$('editor')
+  $('composer').classList.toggle('large',n>9)
+  $('solverWarning').hidden=n<36
+  $('gridHint').textContent=side+' × '+side+' boxes · Enter 1–'+n+' or paste a grid with spaces between values. Use 0 or dots for blanks.'
+  board.style.setProperty('--width',n*36+4+'px')
+  board.parentElement.scrollTo(0,0)
+  board.replaceChildren()
+  board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))'
+  for(let i=0;i<n*n;i++){
+    const c=add(board,'input'),r=Math.floor(i/n),col=i%n
+    c.inputMode='numeric'
+    c.maxLength=String(n).length
+    c.autocomplete='off'
+    c.setAttribute('aria-label','Row '+(r+1)+', column '+(col+1))
+    c.value=+values[i]||''
+    if((col+1)%side===0&&col<n-1)c.classList.add('right')
+    if((r+1)%side===0&&r<n-1)c.classList.add('bottom')
+    c.onfocus=()=>c.select()
+    c.oninput=()=>{
+      const v=Number(c.value)
+      if(!Number.isInteger(v)||v<0||v>n||!/^[0-9]*$/.test(c.value)){
+        c.value=''
+        conflicts()
+        $('submitError').textContent='Use numbers from 1 to '+n+'.'
+        return
+      }
+      c.value=v||''
+      conflicts()
+      if(v&&v*10>n)c.nextElementSibling?.focus()
+    }
+    c.onkeydown=e=>{
+      const delta={ArrowLeft:-1,ArrowRight:1,ArrowDown:n,ArrowUp:-n}[e.key]
+      if(delta){e.preventDefault();board.children[i+delta]?.focus()}
+      if(e.key==='Backspace'&&!c.value){e.preventDefault();c.previousElementSibling?.focus()}
+    }
+  }
+  conflicts()
+}
+$('editor').onpaste=e=>{
+  e.preventDefault()
+  const raw=e.clipboardData.getData('text').trim().replace(/\./g,'0')
+  let rows
+  try{
+    if(raw.startsWith('[')){
+      rows=JSON.parse(raw)
+      if(!Array.isArray(rows))throw Error()
+      if(!Array.isArray(rows[0]))rows=[rows]
+    }else{
+      rows=raw.split(/\r?\n/).map(line=>line.trim().split(/[\s,|]+/))
+      if(rows.every(r=>r.length===1)&&[4,9,16,81].includes(rows[0][0].length)&&
+         (rows.length===1||rows[0][0].length===rows.length&&rows.length<=9)){
+        rows=rows.map(r=>Array.from(r[0]))
+      }
+    }
+    const flat=rows.flat()
+    const n=Math.sqrt(flat.length)
+    if(!sizes.includes(n)||rows.length>1&&(rows.length!==n||rows.some(row=>!Array.isArray(row)||row.length!==n))||
+       flat.some(v=>!/^\d+$/.test(String(v))||Number(v)>n))throw Error()
+    $('size').value=n
+    editGrid(flat.map(Number))
+  }catch{
+    $('submitError').textContent='Paste a square grid with one row per line and spaces between numbers.'
+  }
+}
+$('size').onchange=()=>editGrid()
+$('example').onclick=loadExample
+$('clearGrid').onclick=()=>editGrid()
+$('cancelPuzzle').onclick=()=>$('composer').close()
+$('composer').oncancel=e=>{if($('sendPuzzle').disabled)e.preventDefault()}
+$('newPuzzle').onclick=()=>{
+  customFlops=false
+  const due=new Date(Date.now()+3600000)
+  $('due').value=new Date(+due-due.getTimezoneOffset()*60000).toISOString().slice(0,16)
+  $('submitAs').textContent='The task waits for the next auction.'
+  editGrid()
+  $('composer').showModal()
+}
+$('puzzleForm').onsubmit=async e=>{
+  e.preventDefault()
+  if($('sendPuzzle').disabled||conflicts())return
+  const n=+$('size').value,values=Array.from($('editor').children,c=>+c.value)
+  const due=new Date($('due').value)
+  if(!values.some(Boolean)||!values.includes(0)){
+    $('submitError').textContent='Provide at least one clue and one empty cell.'
+    return
+  }
+  if(!(due>new Date())){
+    $('submitError').textContent='Choose a future deadline.'
+    return
+  }
+  const grid=Array.from({length:n},(_,i)=>values.slice(i*n,i*n+n))
+  $('size').disabled=$('clearGrid').disabled=$('example').disabled=true
+  $('sendPuzzle').disabled=$('cancelPuzzle').disabled=true
+  $('sendPuzzle').textContent='Submitting…'
+  const session=token
+  try{
+    const response=await fetch('/tasks',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
+      headers:{'X-API-Key':session,'Content-Type':'application/json'},
+      body:JSON.stringify({
+        image:'harbor.mantarias.com/library/sudoku@sha256:6abe1d25107ff8bfc58f388f222e0b778c5f822660cac8546d197fd8399e0c26',
+        input:{size:n,grid,valid:true},resources:{cpu_millis:500,memory_mb:256,gpu:false,flops:$('flops').valueAsNumber},
+        max_budget:+$('budget').value,deadline:due.toISOString(),verification:'none'
+      })})
+    const result=await response.json()
+    if(session!==token)return
+    if(!response.ok){
+      $('submitError').textContent=typeof result.detail==='string'?result.detail:'Check the puzzle, FLOPs, budget and deadline.'
+      return
+    }
+    $('composer').close()
+    $('notice').textContent='Sudoku '+short(result.task_id)+' submitted. Waiting for the next auction.'
+    switchTab('tasks')
+    await refresh()
+  }catch{
+    $('submitError').textContent='Submission could not be confirmed. Check Tasks before retrying.'
+  }finally{
+    $('size').disabled=$('clearGrid').disabled=$('example').disabled=false
+    $('sendPuzzle').disabled=$('cancelPuzzle').disabled=false
+    $('sendPuzzle').textContent='Submit Sudoku'
+  }
+}
+$('signin').onsubmit=e=>{
+  e.preventDefault()
+  if(request) return
+  token=$('key').value.trim()
+  if(!token){$('error').textContent='Enter your API key.';return}
+  $('error').textContent='Connecting…'
+  refresh()
+}
+$('zone').textContent='Times in '+Intl.DateTimeFormat().resolvedOptions().timeZone
+$('query').oninput=$('filter').onchange=render
+$('tasks').onclick=()=>switchTab('tasks')
+$('auctions').onclick=()=>switchTab('auctions')
+$('close').onclick=()=>$('detail').close()
+$('out').onclick=logout
+$('refresh').onclick=refresh
+setInterval(()=>{if(data&&!document.hidden&&!dialog.open) refresh()},15000)
+</script></html>
