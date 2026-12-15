@@ -137,8 +137,13 @@ td .explain{display:block;color:var(--accent,#08776e);font:600 14px "Segoe UI",s
 .dark #auctionAction .caution{color:#ffcb86}
 td .closeAuction{display:block;font:600 14px "Segoe UI",sans-serif;background:#ffe8de;color:#913511;padding:8px 12px;border-radius:8px;margin-top:8px}
 .dark td .closeAuction:not(.view){background:#512e23;color:#ffc9a7}
-#composer .workload{margin-bottom:12px}
-#composer .workload .line{margin:4px 0;flex-wrap:nowrap}
+#composer .workload,#composer .verification{margin-bottom:12px}
+#verification,#expectedHash{width:100%;margin:4px 0 6px;padding:8px}
+#expectedHash{font:14px monospace}
+#fields dd{overflow-wrap:anywhere}
+#composer .workload .line{margin:4px 0;gap:6px}
+#composer #flopUnit{padding:8px;max-width:100%}
+#composer .workload input{min-width:80px}
 #composer #flops{padding:8px;flex:1}
 #resetFlops{font-size:13px;white-space:nowrap}
 .gridViewport{max-width:100%;max-height:46vh;overflow:auto;overscroll-behavior:contain;margin:10px auto}
@@ -150,6 +155,55 @@ td .closeAuction{display:block;font:600 14px "Segoe UI",sans-serif;background:#f
 #composer.large #editor{width:var(--width)}
 #composer.large #editor input{font-size:15px}
 #composer.large #editor input:focus{outline-offset:-3px}
+#insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-variant-numeric:tabular-nums;--line:var(--edge,#e1e8f0);--teal:#098578;--blue:#4979d3;--rose:#d6536a;--track:#ecf0f6}
+.dark #insights{--teal:#52d6bd;--blue:#87aeff;--rose:#ff8b9b;--track:#253955}
+#insights .chart{min-width:0;padding:24px;border-bottom:1px solid var(--line)}
+#insights .chart:nth-child(odd):not(.wide){border-right:1px solid var(--line)}
+#insights .wide{grid-column:1/-1;border:0}
+.chart h2{margin:0 0 3px;font-size:18px;letter-spacing:-.3px}
+.chart p{font-size:13px;margin:0 0 20px}
+.chart .key{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:13px}
+.key i{width:9px;height:9px;border-radius:3px;background:var(--swatch);flex:none}
+.chart .track{display:flex;overflow:hidden;border-radius:5px;height:11px;background:var(--track)}
+.chart .track i{display:block}
+.chart .barRow{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:12px;margin:16px 0;font-size:14px}
+.chart .breakdown{display:flex;flex-wrap:wrap;align-items:center;gap:22px;justify-content:space-evenly}
+.chart .ring{border-radius:50%;display:grid;place-items:center;width:158px;aspect-ratio:1;background:var(--track)}
+.chart .ring b{border-radius:50%;width:73%;aspect-ratio:1;display:grid;place-content:center;text-align:center;background:var(--surface,white);font-size:26px}
+.chart .ring small{font-weight:400}
+.chart .statusList{flex:1;max-width:245px;min-width:151px}
+.chart .statusList div{display:flex;justify-content:space-between;margin:4px 0;font-size:14px}
+.chart .legend{display:flex;flex-wrap:wrap;row-gap:6px;margin-bottom:16px}
+.chart .names{max-height:300px;overflow:auto;padding-right:6px}
+.chart .names>div{padding:9px 0;border-top:1px solid var(--line)}
+.chart .names .line{font-size:14px;gap:4px;overflow-wrap:anywhere;margin-bottom:6px}
+.chart .names small{margin-top:5px}
+.chart .double{display:grid;grid-template-columns:75px 1fr auto;align-items:center;gap:4px 10px;font-size:13px;padding:8px 0}
+.chart .double button{grid-row:span 2;color:var(--accent,#116a82);background:transparent;font:600 13px monospace;border:0;text-align:left;padding:6px 0}
+.chart .double button:hover{text-decoration:underline}
+.chart .double .track{height:8px}
+.chart .double span{text-align:right}
+.chart .plot{position:relative;margin:10px 10px 0 0;padding-left:52px}
+.chart .scale span{position:absolute;left:0;width:40px;text-align:right;font-size:12px;transform:translateY(-50%);color:var(--muted,#596b85)}
+.chart .plot svg{display:block;width:100%;height:168px;overflow:visible}
+.chart .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#596b85);margin:8px 0 14px}
+.chart summary{cursor:pointer;color:var(--accent,#08776e);font-weight:600;font-size:14px}
+.chart .scroll{max-height:320px;margin-top:12px}
+.chart th,.chart td{font-size:13px;padding:10px}
+.chart .emptyChart{padding:25px 10px;text-align:center;border-radius:9px;background:var(--track);font-size:14px}
+#stats.analyticsStats strong{font-size:clamp(21px,3vw,32px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#stats.analyticsStats small{font-weight:400;margin-top:4px}
+@media(max-width:800px){
+ #insights{grid-template-columns:1fr}
+ #insights .chart{padding:18px}
+ #insights .chart:nth-child(odd):not(.wide){border-right:0}
+}
+@media(max-width:480px){
+ nav{padding:0 10px;gap:8px;justify-content:space-around}
+ nav button{font-size:14px}
+ .chart .barRow{grid-template-columns:92px 1fr auto;gap:6px}
+ #insights .chart{padding:15px}
+}
 </style>
 <header><div class="bar"><div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" fill="#61e2cf"><path d="M18 1 35 10 18 19 1 10Z M1 15 18 24 35 15V20L18 29 1 20Z M1 24 18 33 35 24V28L18 37 1 28Z"/></svg>Auction House</div>
 <button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol"/></svg><span id="mode"></span></button>
@@ -178,10 +232,12 @@ td .closeAuction{display:block;font:600 14px "Segoe UI",sans-serif;background:#f
 <div class="line"><button hidden id="startAuction">Start auction</button><button hidden id="newPuzzle">+ Submit Sudoku</button><button id="refresh">↻ &nbsp; Refresh</button></div></div><div role="status" id="notice"></div>
 <p role="alert" id="warning"></p>
 <div id="stats"></div>
-<div class="panel"><nav><button id="tasks">Tasks</button><button id="auctions">Auctions</button></nav>
+<div class="panel"><nav><button id="tasks">Tasks</button><button id="auctions">Auctions</button><button id="analytics" hidden>Analytics</button></nav>
+<div id="insights" hidden></div>
+<div id="records">
 <div class="line tools"><input type="search" id="query" aria-label="Search records" placeholder="Search by ID or name"><select id="filter" aria-label="Filter by status"></select></div>
 <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
-<footer class="line"><span id="count"></span><span id="zone"></span></footer></div></section>
+<footer class="line"><span id="count"></span><span id="zone"></span></footer></div></div></section>
 <dialog id="detail"><div class="line"><b id="title"></b><button id="close">Close</button></div><dl id="fields"></dl></dialog>
 <dialog id="auctionAction" aria-labelledby="actionTitle">
 <h2 id="actionTitle"></h2>
@@ -199,10 +255,29 @@ td .closeAuction{display:block;font:600 14px "Segoe UI",sans-serif;background:#f
 <div class="settings"><label>Max budget<input id="budget" type="number" min="1" max="2147483647" value="100" required></label>
 <label>Local deadline<input id="due" type="datetime-local" required></label></div>
 <div class="workload">
-<label for="flops">Floating-point operations (FLOPs)</label>
-<div class="line"><input id="flops" type="number" min="1" max="9007199254740991" step="1" required aria-describedby="estimate">
+<label for="flops">Workload (floating-point operations)</label>
+<div class="line"><input id="flops" type="number" step="any" inputmode="decimal" required aria-describedby="estimate">
+<select id="flopUnit" aria-label="Workload unit">
+<option value="0">FLOPs</option>
+<option value="6">Million FLOPs</option>
+<option value="9">Billion FLOPs</option>
+<option value="12" selected>Trillion FLOPs</option>
+</select>
 <button type="button" class="minor" id="resetFlops">Use default</button></div>
 <small id="estimate"></small>
+</div>
+<div class="verification">
+<label for="verification">Verification method</label>
+<select id="verification">
+<option value="none">None</option>
+<option value="hash">SHA-256 hash</option>
+</select>
+<div id="hashField" hidden>
+<label for="expectedHash">Expected result hash</label>
+<input id="expectedHash" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" disabled
+ placeholder="64 hexadecimal characters" aria-describedby="hashHint">
+<small id="hashHint">Enter the SHA-256 digest of the expected result. The worker must report a matching hash.</small>
+</div>
 </div>
 <small id="submitAs"></small><p role="alert" id="submitError"></p>
 <button id="sendPuzzle">Submit Sudoku</button></form></dialog>
@@ -231,7 +306,7 @@ const short = s => s ? s.slice(0,8) : '—'
 const active = t => ['executing','in_auction','pending'].includes(t.status)
 const states = {
   tasks:['pending','in_auction','executing','completed','failed','expired','unallocated'],
-  auctions:['open','clearing','cleared','failed']
+  auctions:['open','clearing','cleared','failed'],analytics:[]
 }
 let data, token='', tab='tasks', request
 function add(parent,tag,value,cls=''){
@@ -358,12 +433,14 @@ function showDetails(t){
   field('Auction ID',t.auction_id)
   if(t.task_id){
     field('Deadline',date(t.deadline))
+    if(t.verification) field('Requested verification',t.verification==='hash'?'SHA-256 hash':'None')
+    if(t.verification==='hash') field('Expected result hash',t.expectedHash)
     field('Container image',t.image)
     field('Submitter',t.owner)
     field('Bidder',t.bidder)
     if(t.submitted) field('Submitted',date(t.submitted))
     const r=t.resources
-    field('Floating-point operations (FLOPs)',r.flops.toLocaleString())
+    field('Workload',shortFlops(r.flops))
     field('Resources',r.cpu_millis+' mCPU · '+r.memory_mb+' MB · '+(r.gpu?'GPU required':'CPU only'))
   }else{
     field('Closing time',date(t.closes_at))
@@ -375,6 +452,196 @@ function showDetails(t){
   $('detail').showModal()
   $('detail').scrollTop=0
 }
+const fmt=n=>n.toLocaleString()
+const percent=(n,total)=>total?(100*n/total).toFixed(1)+'%':'—'
+const teal='var(--teal)',blue='var(--blue)',rose='var(--rose)'
+function analyticsData(tasks,auctions){
+  const budgets=new Map(), people=new Map(), attempts=new Map([[1,0],[2,0],[3,0]])
+  const statuses=Object.fromEntries(states.tasks.map(s=>[s,0]))
+  let allocated=0
+  for(const t of tasks){
+    budgets.set(t.task_id,t.budget)
+    statuses[t.status]=(statuses[t.status]||0)+1
+    if(!t.bidder) continue
+    allocated++
+    attempts.set(t.rounds,(attempts.get(t.rounds)||0)+1)
+    if(!people.has(t.bidder)) people.set(t.bidder,{name:t.bidder,won:0,completed:0,failed:0,paid:0})
+    const person=people.get(t.bidder)
+    person.won++
+    if(t.status==='completed'||t.status==='failed') person[t.status]++
+  }
+  const rounds=auctions.filter(a=>a.status==='cleared'&&a.outcome)
+    .sort((a,b)=>Date.parse(a.closes_at)-Date.parse(b.closes_at))
+    .map(a=>{
+      let budget=0,paid=0
+      for(const award of a.outcome.awards){
+        // Payments are per bundle, budgets per task.
+        paid+=award.payment
+        for(const id of award.task_ids) budget+=budgets.get(id)
+        const person=people.get(award.bidder_id)
+        if(person) person.paid+=award.payment
+      }
+      return {a,budget,paid,welfare:a.outcome.welfare}
+    })
+  const total=key=>rounds.reduce((sum,r)=>sum+r[key],0)
+  return {statuses,allocated,attempts,rounds,bidders:[...people.values()].sort((a,b)=>b.won-a.won||a.name.localeCompare(b.name)),
+    welfare:total('welfare'),paid:total('paid'),budget:total('budget')}
+}
+function legendKey(parent,name,color){
+  const key=add(parent,'span',null,'key')
+  add(key,'i').style.setProperty('--swatch',color)
+  add(key,'span',name)
+}
+function track(parent,segments,max){
+  const bar=add(parent,'div',null,'track')
+  bar.setAttribute('aria-hidden','true')
+  for(const [value,color] of segments){
+    const fill=add(bar,'i')
+    fill.style.width=(max?100*value/max:0)+'%'
+    fill.style.background=color
+  }
+}
+function drawWelfare(panel,rounds){
+  const values=rounds.map(r=>r.welfare)
+  const low=Math.min(0,...values),high=Math.max(0,...values)
+  const span=high-low||1
+  const x=i=>rounds.length===1?500:i*1000/(rounds.length-1)
+  const y=v=>high===low?84:10+148*(high-v)/span
+  const plot=add(panel,'div',null,'plot')
+  function svgEl(parent,name,attrs){
+    const node=document.createElementNS('http://www.w3.org/2000/svg',name)
+    for(const [key,val] of Object.entries(attrs)) node.setAttribute(key,val)
+    parent.append(node)
+    return node
+  }
+  const scale=add(plot,'div',null,'scale')
+  const compact=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1})
+  const svg=svgEl(plot,'svg',{viewBox:'0 0 1000 168',preserveAspectRatio:'none',role:'img',
+    'aria-label':'Auction welfare in closing order. Exact values in the auction table below.'})
+  for(const level of new Set([low,(low+high)/2,high])){
+    const tick=add(scale,'span',compact.format(level))
+    tick.style.top=y(level)+'px'
+    tick.title=fmt(level)
+    svgEl(svg,'line',{x1:0,x2:1000,y1:y(level),y2:y(level),stroke:level===0?'currentColor':'var(--line)',opacity:level===0 ? .45 : 1})
+  }
+  const points=values.map((v,i)=>x(i)+','+y(v)).join(' ')
+  svgEl(svg,'polygon',{points:'0,'+y(0)+' '+points+' 1000,'+y(0),fill:teal,opacity:.09})
+  svgEl(svg,'polyline',{points,fill:'none',stroke:teal,'stroke-width':3,'vector-effect':'non-scaling-stroke'})
+  rounds.forEach((r,i)=>{
+    const dot=svgEl(svg,'circle',{cx:x(i),cy:y(r.welfare),r:rounds.length>60?2:5,fill:teal})
+    svgEl(dot,'title',{}).textContent=short(r.a.auction_id)+' · '+date(r.a.closes_at)+' · Welfare '+fmt(r.welfare)
+  })
+  const ticks=add(panel,'div',null,'ticks')
+  add(ticks,'span',date(rounds[0].a.closes_at))
+  if(rounds.length>1) add(ticks,'span',date(rounds.at(-1).a.closes_at))
+}
+function renderAnalytics(){
+  const root=$('insights'),stats=$('stats'),n=data.tasks.length
+  const {statuses,allocated,attempts,rounds,bidders,welfare,paid,budget}=analyticsData(data.tasks,data.auctions)
+  const offsets=Array.from(root.querySelectorAll('.names,.scroll'),el=>[el.scrollTop,el.scrollLeft])
+  const expanded=root.querySelector('details')?.open
+  root.replaceChildren()
+  stats.replaceChildren()
+  function metric(title,value,note,cls){
+    const card=add(stats,'article',title,cls)
+    add(card,'strong',value)
+    add(card,'small',note)
+  }
+  metric('Total tasks',fmt(n),'Current experiment','')
+  metric('Allocation rate',percent(allocated,n),fmt(allocated)+' of '+fmt(n)+' tasks awarded','executing')
+  metric('Completion rate',percent(statuses.completed,n),fmt(statuses.completed)+' of '+fmt(n)+' tasks completed','completed')
+  metric('Total welfare',rounds.length?fmt(welfare):'—',fmt(rounds.length)+' cleared auctions','in_auction')
+  function chart(title,description,wide=false){
+    const panel=add(root,'div',null,wide?'chart wide':'chart')
+    add(panel,'h2',title)
+    add(panel,'p',description)
+    return panel
+  }
+  const allocation=chart('Allocation by attempt','Each awarded task counts once. Pending includes tasks in open auctions.')
+  const outcomes=[...[...attempts].sort(([a],[b])=>a-b).map(([k,v])=>['Attempt '+k,v,teal]),
+    ['Unallocated',statuses.unallocated,rose],['Expired',statuses.expired,'#d39236'],['Pending',statuses.pending+statuses.in_auction,blue]]
+  for(const [name,count,color] of outcomes){
+    const row=add(allocation,'div',null,'barRow')
+    add(row,'span',name)
+    track(row,[[count,color]],n)
+    add(row,'b',fmt(count))
+    row.title=percent(count,n)+' of all tasks'
+  }
+  const status=chart('Task status','Current state of all submitted tasks.')
+  const breakdown=add(status,'div',null,'breakdown')
+  const ring=add(breakdown,'div',null,'ring')
+  add(add(ring,'b',fmt(n)),'small','Tasks')
+  const list=add(breakdown,'div',null,'statusList')
+  const colors={pending:'#8798af',in_auction:'#9a7ce3',executing:blue,completed:teal,failed:rose,expired:'#d39236',unallocated:'#bf6c9d'}
+  let offset=0
+  const slices=[]
+  for(const [key,value] of Object.entries(statuses)){
+    const row=add(list,'div')
+    legendKey(row,label(key),colors[key])
+    add(row,'b',fmt(value))
+    if(value){
+      slices.push(colors[key]+' '+100*offset/n+'% '+100*(offset+value)/n+'%')
+      offset+=value
+    }
+  }
+  if(n)ring.style.background='conic-gradient('+slices.join(',')+')'
+  const performance=chart('Bidder performance','Awarded tasks by outcome and total payment awarded.')
+  const legend=add(performance,'div',null,'legend')
+  for(const [name,color] of [['Completed',teal],['Executing',blue],['Failed',rose]])legendKey(legend,name,color)
+  const names=add(performance,'div',null,'names')
+  if(!bidders.length)add(names,'p','No tasks have been awarded yet.','emptyChart')
+  for(const b of bidders){
+    const block=add(names,'div'),head=add(block,'div',null,'line')
+    add(head,'b',b.name)
+    add(head,'span',fmt(b.won)+' won · '+fmt(b.paid)+' awarded')
+    const executing=b.won-b.completed-b.failed
+    track(block,[[b.completed,teal],[executing,blue],[b.failed,rose]],bidders[0].won)
+    add(block,'small',fmt(b.completed)+' completed · '+fmt(executing)+' executing · '+fmt(b.failed)+' failed')
+  }
+  const spend=chart('Budget vs. payment','Winning task budgets and bundle payments by auction. Newest first.')
+  const keys=add(spend,'div',null,'legend')
+  legendKey(keys,'Budget  '+(Number.isFinite(budget)?fmt(budget):'—'),blue)
+  legendKey(keys,'Payment  '+fmt(paid),teal)
+  const bars=add(spend,'div',null,'names')
+  const max=rounds.reduce((m,r)=>Math.max(m,r.budget||0,r.paid),0)
+  function auctionLink(parent,a){
+    const link=add(parent,'button',short(a.auction_id))
+    link.title='View outcomes · '+date(a.closes_at)
+    link.onclick=()=>showOutcomes(a)
+  }
+  for(const r of [...rounds].reverse()){
+    const pair=add(bars,'div',null,'double')
+    auctionLink(pair,r.a)
+    for(const [v,c] of [[r.budget,blue],[r.paid,teal]]){
+      track(pair,[[v||0,c]],max)
+      add(pair,'span',Number.isFinite(v)?fmt(v):'—')
+    }
+  }
+  const trend=chart('Auction welfare','Winning task budgets minus winning asks, ordered by scheduled close.',true)
+  if(!rounds.length){
+    for(const area of [trend,bars])add(area,'p','Waiting for the first cleared auction.','emptyChart')
+    return
+  }
+  const values=rounds.map(r=>r.welfare)
+  add(trend,'small','Low '+fmt(Math.min(...values))+'   ·   High '+fmt(Math.max(...values))+'   ·   Latest '+fmt(values.at(-1)))
+  drawWelfare(trend,rounds)
+  const details=add(trend,'details')
+  details.open=!!expanded
+  add(details,'summary','Auction data ('+rounds.length+')')
+  const table=add(add(details,'div',null,'scroll'),'table')
+  const header=add(add(table,'thead'),'tr')
+  for(const name of ['Auction','Scheduled close','Winning budget','Payment','Welfare']) add(header,'th',name)
+  const body=add(table,'tbody')
+  for(const r of [...rounds].reverse()){
+    const row=add(body,'tr')
+    auctionLink(add(row,'td'),r.a)
+    for(const value of [date(r.a.closes_at),Number.isFinite(r.budget)?fmt(r.budget):'—',fmt(r.paid),fmt(r.welfare)])add(row,'td',value)
+  }
+  root.querySelectorAll('.names,.scroll').forEach((el,i)=>{
+    if(offsets[i]) [el.scrollTop,el.scrollLeft]=offsets[i]
+  })
+}
+
 function render(){
   const op=data.user.role==='operator', bidder=data.user.role==='bidder', auction=tab==='auctions'
   $('startAuction').hidden=!op
@@ -382,6 +649,11 @@ function render(){
     const count=data.tasks.filter(t=>t.status==='pending').length
     $('startAuction').textContent='Start auction ('+count+' pending)'
   }
+  const analytics=op&&tab==='analytics'
+  $('insights').hidden=!analytics
+  $('records').hidden=analytics
+  $('stats').classList.toggle('analyticsStats',analytics)
+  if(analytics)return renderAnalytics()
   const all=data[tab]
   $('filter').hidden=bidder
   const stats=$('stats')
@@ -441,6 +713,7 @@ function render(){
   $('count').textContent=records.length+' of '+all.length+' '+tab
 }
 function switchTab(name){
+  if(name!=='tasks'&&data?.user.role!=='operator')return
   tab=name
   for(const k in states) $(k).setAttribute('aria-pressed',String(k===tab))
   $('filter').replaceChildren(new Option('All statuses',''),...states[tab].map(s=>new Option(label(s),s)))
@@ -458,7 +731,7 @@ function logout(){
   token=''
   data=null
   $('detail').close()
-  for(const id of ['fields','rows','stats','who','error','warning','sync']) $(id).replaceChildren()
+  for(const id of ['fields','rows','stats','insights','who','error','warning','sync']) $(id).replaceChildren()
   $('query').value=$('key').value=''
   $('board').hidden=$('account').hidden=true
   $('login').hidden=false
@@ -499,6 +772,7 @@ async function snapshot(signal){
   const id=role==='operator'?'Operator':tasks[0]?.owner||'Submitter'
   const rows=tasks.map(t=>({task_id:t.task_id,auction_id:t.auction_id,status:t.status,owner:t.owner,
     deadline:t.spec.deadline,resources:t.spec.resources,budget:t.spec.max_budget,image:t.spec.image,
+    verification:t.spec.verification,expectedHash:t.spec.expected_result_hash,
     bidder:t.bidder_id,submitted:t.submitted_at,rounds:t.rounds}))
   return {user:{role,id},tasks:rows,auctions}
 }
@@ -523,7 +797,7 @@ async function refresh(){
       $('role').textContent=role
       $('heading').textContent={operator:'Operations overview',submitter:'My submissions',bidder:'My assignments'}[role]
       $('newPuzzle').hidden=role!=='submitter'
-      $('auctions').hidden=role!=='operator'
+      $('analytics').hidden=$('auctions').hidden=role!=='operator'
       switchTab('tasks')
     }else render()
     $('sync').textContent='Updated '+new Date().toLocaleTimeString()+' · Refreshes every 15 seconds · Auction house · 7777'
@@ -661,14 +935,40 @@ function conflicts(){
   return bad
 }
 let customFlops=false
+function readFlops(){
+  // Shift decimal digits before converting, so fractional units stay exact.
+  const [mantissa,exponent='0']=$('flops').value.toLowerCase().split('e')
+  const [whole,fraction='']=mantissa.split('.')
+  const digits=(whole+fraction).replace(/0+$/,'')
+  if(!digits||mantissa.startsWith('-'))return null
+  const zeros=whole.length+Number(exponent)+Number($('flopUnit').value)-digits.length
+  if(zeros<0||zeros>15)return null
+  const total=Number(digits+'0'.repeat(zeros))
+  return Number.isSafeInteger(total)&&total>0?total:null
+}
+function shortFlops(total){
+  for(const [power,unit] of [[12,'trillion'],[9,'billion'],[6,'million']]){
+    if(total>=10**power){
+      const digits=String(total)
+      const fraction=digits.slice(-power).replace(/0+$/,'')
+      return digits.slice(0,-power)+(fraction?'.'+fraction:'')+' '+unit+' FLOPs'
+    }
+  }
+  return total.toLocaleString()+' FLOPs'
+}
 function workload(){
   const input=$('flops')
-  if(!customFlops) input.value=$('size').value==='4'?2360000000000:7080000000000
-  $('estimate').textContent=input.validity.valid?
-    input.valueAsNumber.toLocaleString()+' operations · Used by bidders to estimate runtime.':
-    'Enter a positive whole number of operations.'
+  if(!customFlops){
+    $('flopUnit').value='12'
+    input.value=$('size').value==='4'?'2.36':'7.08'
+  }
+  const total=readFlops(),hint=$('estimate')
+  const error='Enter a positive whole number of FLOPs up to 9,007,199,254,740,991.'
+  input.setCustomValidity(total?'':error)
+  hint.textContent=total?shortFlops(total)+' · Used by bidders to estimate runtime.':error
+  hint.title=total?total.toLocaleString()+' FLOPs':''
 }
-$('flops').oninput=()=>{customFlops=true;workload()}
+$('flops').oninput=$('flopUnit').onchange=()=>{customFlops=true;workload()}
 $('resetFlops').onclick=()=>{customFlops=false;workload()}
 function editGrid(values=[]){
   workload()
@@ -741,7 +1041,16 @@ $('example').onclick=loadExample
 $('clearGrid').onclick=()=>editGrid()
 $('cancelPuzzle').onclick=()=>$('composer').close()
 $('composer').oncancel=e=>{if($('sendPuzzle').disabled)e.preventDefault()}
+function updateVerification(){
+  const hash=$('verification').value==='hash'
+  $('hashField').hidden=$('expectedHash').disabled=!hash
+  $('expectedHash').required=hash
+}
+$('verification').onchange=updateVerification
 $('newPuzzle').onclick=()=>{
+  $('verification').value='none'
+  $('expectedHash').value=''
+  updateVerification()
   customFlops=false
   const due=new Date(Date.now()+3600000)
   $('due').value=new Date(+due-due.getTimezoneOffset()*60000).toISOString().slice(0,16)
@@ -762,6 +1071,15 @@ $('puzzleForm').onsubmit=async e=>{
     $('submitError').textContent='Choose a future deadline.'
     return
   }
+  const flops=readFlops()
+  if(!flops){workload();$('flops').reportValidity();return}
+  const verification=$('verification').value
+  const expectedHash=$('expectedHash').value.trim().toLowerCase()
+  if(verification==='hash'&&!/^[0-9a-f]{64}$/.test(expectedHash)){
+    $('submitError').textContent='Enter a SHA-256 hash with exactly 64 hexadecimal characters.'
+    $('expectedHash').focus()
+    return
+  }
   const grid=Array.from({length:n},(_,i)=>values.slice(i*n,i*n+n))
   $('size').disabled=$('clearGrid').disabled=$('example').disabled=true
   $('sendPuzzle').disabled=$('cancelPuzzle').disabled=true
@@ -772,8 +1090,9 @@ $('puzzleForm').onsubmit=async e=>{
       headers:{'X-API-Key':session,'Content-Type':'application/json'},
       body:JSON.stringify({
         image:'harbor.mantarias.com/library/sudoku@sha256:6abe1d25107ff8bfc58f388f222e0b778c5f822660cac8546d197fd8399e0c26',
-        input:{size:n,grid,valid:true},resources:{cpu_millis:500,memory_mb:256,gpu:false,flops:$('flops').valueAsNumber},
-        max_budget:+$('budget').value,deadline:due.toISOString(),verification:'none'
+        input:{size:n,grid,valid:true},resources:{cpu_millis:500,memory_mb:256,gpu:false,flops},
+        max_budget:+$('budget').value,deadline:due.toISOString(),verification,
+        ...(verification==='hash'?{expected_result_hash:expectedHash}:{})
       })})
     const result=await response.json()
     if(session!==token)return
@@ -805,6 +1124,7 @@ $('zone').textContent='Times in '+Intl.DateTimeFormat().resolvedOptions().timeZo
 $('query').oninput=$('filter').onchange=render
 $('tasks').onclick=()=>switchTab('tasks')
 $('auctions').onclick=()=>switchTab('auctions')
+$('analytics').onclick=()=>switchTab('analytics')
 $('close').onclick=()=>$('detail').close()
 $('out').onclick=logout
 $('refresh').onclick=refresh
